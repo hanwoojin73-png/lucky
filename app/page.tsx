@@ -1,66 +1,72 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import styles from "./shared.module.css";
+
+const METHODS = [
+  {
+    href: "/today",
+    emoji: "🎴",
+    name: "오늘의 운세",
+    desc: "카드 한 장을 뒤집어 보는 오늘의 총운과 행운의 아이템",
+  },
+  {
+    href: "/saju",
+    emoji: "📜",
+    name: "사주팔자",
+    desc: "생년월일시로 풀어보는 타고난 명식과 오행의 기운",
+  },
+  {
+    href: "/tarot",
+    emoji: "🔮",
+    name: "타로",
+    desc: "과거·현재·미래 3장 스프레드로 읽는 운명의 흐름",
+  },
+  {
+    href: "/ziwei",
+    emoji: "🌌",
+    name: "자미두수",
+    desc: "북두의 별들로 그리는 명반과 14주성의 운명 풀이",
+  },
+  {
+    href: "/zodiac",
+    emoji: "⭐",
+    name: "별자리 운세",
+    desc: "서양 점성술 12궁으로 보는 오늘의 별자리 운세",
+  },
+  {
+    href: "/animal",
+    emoji: "🐲",
+    name: "띠 운세",
+    desc: "12지신이 알려주는 내 띠의 기질과 오늘의 기운",
+  },
+  {
+    href: "/match",
+    emoji: "💞",
+    name: "궁합",
+    desc: "두 사람의 생년월일로 알아보는 인연 지수",
+  },
+];
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className={styles.page}>
+      <h1 className={styles.title}>☯ 천기누설 天機漏洩</h1>
+      <p className={styles.subtitle}>
+        하늘의 비밀을 살짝 엿보는 곳 — 동서양 운명학 총집합
+      </p>
+
+      <div className={styles.grid}>
+        {METHODS.map((m) => (
+          <Link key={m.href} href={m.href} className={styles.methodCard}>
+            <span className={styles.methodEmoji}>{m.emoji}</span>
+            <span className={styles.methodName}>{m.name}</span>
+            <span className={styles.methodDesc}>{m.desc}</span>
+          </Link>
+        ))}
+      </div>
+
+      <p className={styles.note}>
+        본 서비스의 풀이는 재미로 보는 참고용입니다. 오늘 하루, 좋은 것만 믿으세요 ✨
+      </p>
+    </main>
   );
 }

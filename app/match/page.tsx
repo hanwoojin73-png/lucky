@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 import {
   ANIMALS,
   ZODIAC_SIGNS,
@@ -75,7 +77,12 @@ export default function MatchPage() {
 
   const submit = () => {
     if (!dateA || !dateB) return;
-    setResult(computeMatch(dateA, dateB));
+    const computed = computeMatch(dateA, dateB);
+    setResult(computed);
+    addRecord(
+      "match",
+      `인연 지수 ${computed.total}점 — ${computed.profileA} × ${computed.profileB}`
+    );
   };
 
   return (
@@ -147,6 +154,8 @@ export default function MatchPage() {
       )}
 
       <p className={styles.note}>같은 두 사람은 언제 봐도 같은 인연 지수가 나옵니다.</p>
+
+      <FortuneHistory type="match" />
     </main>
   );
 }

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 
 const BRANCHES = ["자", "축", "인", "묘", "진", "사", "오", "미", "신", "유", "술", "해"];
 const BRANCH_HANJA = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
@@ -123,8 +125,18 @@ export default function ZiweiPage() {
 
   const submit = () => {
     if (!valid) return;
-    setResult(
-      computeZiwei(Number(year), Number(month), Number(day), Number(time.split(":")[0]))
+    const computed = computeZiwei(
+      Number(year),
+      Number(month),
+      Number(day),
+      Number(time.split(":")[0])
+    );
+    setResult(computed);
+
+    const mainStars = computed.mingStars.map((s) => STARS[s].name).join("·") || "공궁";
+    addRecord(
+      "ziwei",
+      `음력 ${year}.${month}.${day} — 명궁 ${BRANCHES[computed.ming]}(${BRANCH_HANJA[computed.ming]}) · ${BUREAU_NAMES[computed.bureau]} · ${mainStars}`
     );
   };
 
@@ -263,6 +275,8 @@ export default function ZiweiPage() {
         ※ 자미두수는 음력 생일로 봅니다. 윤달은 해당 달로 입력해 주세요. 14주성만 배치한
         간략 명반으로, 전문 감정과는 다를 수 있습니다.
       </p>
+
+      <FortuneHistory type="ziwei" />
     </main>
   );
 }

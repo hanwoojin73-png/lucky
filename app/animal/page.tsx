@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 import {
   ANIMALS,
   DAILY_MESSAGES,
@@ -32,13 +34,18 @@ export default function AnimalPage() {
     if (!y || y < 1900 || y > 2100) return;
     const animalIdx = getAnimalIndex(y);
     const rng = makeRng(hashStr(`${todayKey()}#animal#${animalIdx}`));
-    setResult({
+    const drawn: AnimalResult = {
       animalIdx,
       year: y,
       message: DAILY_MESSAGES[Math.floor(rng() * DAILY_MESSAGES.length)],
       color: LUCKY_COLORS[Math.floor(rng() * LUCKY_COLORS.length)],
       direction: DIRECTIONS[Math.floor(rng() * DIRECTIONS.length)],
-    });
+    };
+    setResult(drawn);
+    addRecord(
+      "animal",
+      `${y}년생 ${ANIMALS[animalIdx].name} — ${drawn.message} (행운의 색 ${drawn.color} · 방향 ${drawn.direction})`
+    );
   };
 
   const animal = result ? ANIMALS[result.animalIdx] : null;
@@ -96,6 +103,8 @@ export default function AnimalPage() {
       <p className={styles.note}>
         ※ 정통 명리에서는 입춘 기준으로 띠가 바뀝니다. 1~2월생은 전년도 띠일 수 있어요.
       </p>
+
+      <FortuneHistory type="animal" />
     </main>
   );
 }

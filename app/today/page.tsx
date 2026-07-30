@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 
 type Fortune = {
   grade: string;
@@ -83,8 +85,10 @@ export default function TodayPage() {
       setFlipped(false);
       return;
     }
-    setFortune(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]);
+    const picked = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+    setFortune(picked);
     setFlipped(true);
+    addRecord("today", `${picked.grade} · 행운의 아이템 ${picked.item}`);
   };
 
   return (
@@ -121,6 +125,8 @@ export default function TodayPage() {
       <button className={styles.button} onClick={drawFortune}>
         {flipped ? "다시 뽑기" : "운세 보기"}
       </button>
+
+      <FortuneHistory type="today" />
     </main>
   );
 }

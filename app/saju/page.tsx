@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 
 const STEMS = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
 const STEM_HANJA = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
@@ -138,7 +140,14 @@ export default function SajuPage() {
     if (!date) return;
     const [y, m, d] = date.split("-").map(Number);
     const hour = unknownTime || !time ? null : Number(time.split(":")[0]);
-    setResult(computeSaju(y, m, d, hour));
+    const computed = computeSaju(y, m, d, hour);
+    setResult(computed);
+
+    const top = computed.counts.indexOf(Math.max(...computed.counts));
+    addRecord(
+      "saju",
+      `${date} — ${STEMS[computed.dayStem]}(${STEM_HANJA[computed.dayStem]}) 일간 · ${DAY_MASTER[computed.dayStem].symbol} · ${ELEM_NAMES[top]} 최강`
+    );
   };
 
   const strongest = result
@@ -246,6 +255,8 @@ export default function SajuPage() {
       <p className={styles.note}>
         ※ 평균 절입일 기준의 간략 만세력으로, 실제 명식과 다를 수 있습니다. 재미로 봐 주세요.
       </p>
+
+      <FortuneHistory type="saju" />
     </main>
   );
 }

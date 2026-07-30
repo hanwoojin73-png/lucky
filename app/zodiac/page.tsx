@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 import {
   DAILY_MESSAGES,
   LUCKY_COLORS,
@@ -32,13 +34,18 @@ export default function ZodiacPage() {
     const signIdx = getZodiacIndex(m, d);
     // 같은 날, 같은 별자리는 항상 같은 운세가 나오도록 날짜 기반 시드 사용
     const rng = makeRng(hashStr(`${todayKey()}#zodiac#${signIdx}`));
-    setResult({
+    const drawn: ZodiacResult = {
       signIdx,
       message: DAILY_MESSAGES[Math.floor(rng() * DAILY_MESSAGES.length)],
       color: LUCKY_COLORS[Math.floor(rng() * LUCKY_COLORS.length)],
       item: LUCKY_ITEMS[Math.floor(rng() * LUCKY_ITEMS.length)],
       luckyNumber: 1 + Math.floor(rng() * 45),
-    });
+    };
+    setResult(drawn);
+    addRecord(
+      "zodiac",
+      `${ZODIAC_SIGNS[signIdx].name} — ${drawn.message} (행운의 색 ${drawn.color} · 숫자 ${drawn.luckyNumber})`
+    );
   };
 
   const sign = result ? ZODIAC_SIGNS[result.signIdx] : null;
@@ -86,6 +93,8 @@ export default function ZodiacPage() {
       )}
 
       <p className={styles.note}>오늘의 별자리 운세는 자정에 새로 갱신됩니다.</p>
+
+      <FortuneHistory type="zodiac" />
     </main>
   );
 }

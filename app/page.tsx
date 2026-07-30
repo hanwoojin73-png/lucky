@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./shared.module.css";
+import FortuneHistory from "./FortuneHistory";
 
 const METHODS = [
   {
@@ -67,6 +68,8 @@ export default function Home() {
       <p className={styles.note}>
         본 서비스의 풀이는 재미로 보는 참고용입니다. 오늘 하루, 좋은 것만 믿으세요 ✨
       </p>
+
+      <FortuneHistory />
     </main>
   );
 }

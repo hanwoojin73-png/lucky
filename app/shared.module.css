@@ -401,6 +401,121 @@
   color: #5a4a80;
 }
 
+/* ── 내 운세 기록 ────────────────────────────── */
+.history {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 217, 130, 0.25);
+}
+
+.historyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.historyTitle {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.historyClear {
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.historyClear:hover {
+  color: var(--gold);
+  border-color: rgba(255, 217, 130, 0.7);
+}
+
+.historyEmpty {
+  font-size: 0.9rem;
+  color: var(--muted);
+  padding: 14px 0;
+}
+
+/* 좁은 화면에서 표만 가로로 스크롤되게 한다 */
+.historyScroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.historyTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  text-align: left;
+}
+
+.historyTable th {
+  padding: 11px 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  background: rgba(255, 217, 130, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+
+.historyTable td {
+  padding: 11px 14px;
+  color: var(--foreground);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  word-break: keep-all;
+  line-height: 1.5;
+}
+
+.historyTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.historyTable tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.thTime {
+  width: 150px;
+}
+
+.thType {
+  width: 92px;
+}
+
+.tdTime {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.historyBadge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(107, 63, 160, 0.45);
+  border: 1px solid rgba(184, 174, 224, 0.4);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* ── 자미두수 명반 ───────────────────────────── */
 .zwGrid {
   display: grid;

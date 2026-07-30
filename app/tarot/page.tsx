@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
+import FortuneHistory from "../FortuneHistory";
+import { addRecord } from "../history";
 
 type TarotCard = {
   name: string;
@@ -48,8 +50,13 @@ export default function TarotPage() {
     while (indices.size < 3) {
       indices.add(Math.floor(Math.random() * DECK.length));
     }
-    setPicks([...indices].map((i) => DECK[i]));
+    const drawn = [...indices].map((i) => DECK[i]);
+    setPicks(drawn);
     setFlipped([false, false, false]);
+    addRecord(
+      "tarot",
+      drawn.map((c, i) => `${SLOTS[i].replace(/ /g, "")} ${c.name}`).join(" · ")
+    );
   };
 
   const flip = (i: number) => {
@@ -105,6 +112,8 @@ export default function TarotPage() {
         {picks ? "다시 뽑기" : "카드 뽑기"}
       </button>
       <p className={styles.note}>메이저 아르카나 22장 중 3장을 뽑습니다.</p>
+
+      <FortuneHistory type="tarot" />
     </main>
   );
 }

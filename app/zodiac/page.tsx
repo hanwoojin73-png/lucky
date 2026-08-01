@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
-import NameField from "../NameField";
+import AuthPanel from "../AuthPanel";
 import { addRecord } from "../history";
 import {
   DAILY_MESSAGES,
@@ -59,7 +59,7 @@ export default function ZodiacPage() {
       <h1 className={styles.title}>⭐ 별자리 운세</h1>
       <p className={styles.subtitle}>생일을 알려주시면 오늘의 별이 전하는 말을 읽어 드립니다</p>
 
-      <NameField />
+      <AuthPanel />
 
       <div className={styles.form}>
         <div className={styles.field}>

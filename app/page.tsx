@@ -1,7 +1,7 @@
 import Link from "next/link";
 import styles from "./shared.module.css";
 import FortuneHistory from "./FortuneHistory";
-import NameField from "./NameField";
+import AuthPanel from "./AuthPanel";
 import { getTodayCount } from "./lib/todayCount";
 
 // 오늘의 집계를 매 요청마다 새로 세운다 (정적 캐시 금지)
@@ -78,7 +78,7 @@ export default async function Home() {
         )}
       </div>
 
-      <NameField />
+      <AuthPanel />
 
       <div className={styles.grid}>
         {METHODS.map((m) => (

@@ -438,6 +438,102 @@
   color: var(--muted);
 }
 
+/* ── 로그인 패널 ─────────────────────────────── */
+.authPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  min-height: 56px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 217, 130, 0.28);
+}
+
+.authTitle {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.authRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.authRow .input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.authRow .button {
+  margin-top: 0;
+  padding: 11px 28px;
+  font-size: 0.95rem;
+}
+
+.authSecondary {
+  padding: 11px 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold);
+  background: transparent;
+  border: 1px solid rgba(255, 217, 130, 0.5);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.authSecondary:hover:not(:disabled) {
+  background: rgba(255, 217, 130, 0.12);
+}
+
+.authSecondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.authSignedIn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.authWho {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.authAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffd982, #ffb35c);
+  color: #1a103f;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.authMessage {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #ffd982;
+  word-break: keep-all;
+}
+
 /* ── 이름 입력칸 ─────────────────────────────── */
 .nameField {
   display: flex;

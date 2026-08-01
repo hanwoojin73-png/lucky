@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
+import { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase, TABLE } from "../../lib/supabaseServer";
 
 const MAX_RECORDS = 50;
 
 /** Supabase 미설정 시 클라이언트가 로컬 저장으로만 동작하도록 알린다 */
 function notConfigured() {
-  return NextResponse.json({ configured: false, records: [] });
+  return NextResponse.json({ configured: false, authenticated: false, records: [] });
+}
+
+/** 로그인하지 않은 요청 — 운세는 그대로 쓰되 기록은 로컬에만 남는다 */
+function notAuthenticated() {
+  return NextResponse.json({ configured: true, authenticated: false, records: [] });
 }
 
 /**
@@ -16,29 +22,43 @@ function typePrefix(label: string) {
   return `[${label}] `;
 }
 
-/** GET /api/fortunes?name=홍길동&label=타로 — 이름별 기록 최신순 조회 */
+/**
+ * 요청의 Bearer 토큰을 검증해 사용자 이메일을 얻는다.
+ * 클라이언트가 보낸 이름을 믿지 않고 토큰에서 직접 꺼내므로,
+ * 남의 이름으로 기록을 쓰거나 읽을 수 없다.
+ */
+async function getUserEmail(
+  supabase: SupabaseClient,
+  request: Request
+): Promise<string | null> {
+  const header = request.headers.get("authorization");
+  const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
+  if (!token) return null;
+
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user?.email) return null;
+  return data.user.email;
+}
+
+/** GET /api/fortunes?label=타로 — 로그인한 계정의 기록을 최신순 조회 */
 export async function GET(request: Request) {
   const supabase = getSupabase();
   if (!supabase) return notConfigured();
 
-  const { searchParams } = new URL(request.url);
-  const name = searchParams.get("name");
-  const label = searchParams.get("label");
-  if (!name) {
-    return NextResponse.json({ error: "name이 필요합니다" }, { status: 400 });
-  }
+  const email = await getUserEmail(supabase, request);
+  if (!email) return notAuthenticated();
+
+  const label = new URL(request.url).searchParams.get("label");
 
   let query = supabase
     .from(TABLE)
     .select("id, drawn_at, name, content")
-    .eq("name", name)
+    .eq("name", email)
     .order("drawn_at", { ascending: false })
     .limit(MAX_RECORDS);
 
   // 특정 운세 종류만 볼 때는 내용 앞머리로 걸러낸다
-  if (label) {
-    query = query.like("content", `${typePrefix(label)}%`);
-  }
+  if (label) query = query.like("content", `${typePrefix(label)}%`);
 
   const { data, error } = await query;
   if (error) {
@@ -47,6 +67,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     configured: true,
+    authenticated: true,
     records: (data ?? []).map((r) => ({
       id: r.id as string,
       name: r.name as string,
@@ -56,10 +77,13 @@ export async function GET(request: Request) {
   });
 }
 
-/** POST /api/fortunes — 뽑은 운세 한 건 저장 */
+/** POST /api/fortunes — 뽑은 운세 한 건 저장 (로그인 필요) */
 export async function POST(request: Request) {
   const supabase = getSupabase();
   if (!supabase) return notConfigured();
+
+  const email = await getUserEmail(supabase, request);
+  if (!email) return notAuthenticated();
 
   let body: Record<string, unknown>;
   try {
@@ -68,21 +92,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "잘못된 요청 형식" }, { status: 400 });
   }
 
-  const { id, name, content, at } = body;
-  if (
-    typeof id !== "string" ||
-    typeof name !== "string" ||
-    typeof content !== "string" ||
-    !name.trim() ||
-    !content.trim()
-  ) {
+  const { id, content, at } = body;
+  if (typeof id !== "string" || typeof content !== "string" || !content.trim()) {
     return NextResponse.json({ error: "필수 항목이 빠졌습니다" }, { status: 400 });
   }
 
   const { error } = await supabase.from(TABLE).upsert(
     {
       id,
-      name: name.trim().slice(0, 40),
+      name: email, // 토큰에서 얻은 값만 사용
       content: content.slice(0, 500),
       drawn_at: new Date(typeof at === "number" ? at : Date.now()).toISOString(),
     },
@@ -92,29 +110,25 @@ export async function POST(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ configured: true, ok: true });
+  return NextResponse.json({ configured: true, authenticated: true, ok: true });
 }
 
-/** DELETE /api/fortunes?name=홍길동&label=타로 — 기록 삭제 (종류 생략 시 전체) */
+/** DELETE /api/fortunes?label=타로 — 내 기록 삭제 (종류 생략 시 전체) */
 export async function DELETE(request: Request) {
   const supabase = getSupabase();
   if (!supabase) return notConfigured();
 
-  const { searchParams } = new URL(request.url);
-  const name = searchParams.get("name");
-  const label = searchParams.get("label");
-  if (!name) {
-    return NextResponse.json({ error: "name이 필요합니다" }, { status: 400 });
-  }
+  const email = await getUserEmail(supabase, request);
+  if (!email) return notAuthenticated();
 
-  let query = supabase.from(TABLE).delete().eq("name", name);
-  if (label) {
-    query = query.like("content", `${typePrefix(label)}%`);
-  }
+  const label = new URL(request.url).searchParams.get("label");
+
+  let query = supabase.from(TABLE).delete().eq("name", email);
+  if (label) query = query.like("content", `${typePrefix(label)}%`);
 
   const { error } = await query;
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-  return NextResponse.json({ configured: true, ok: true });
+  return NextResponse.json({ configured: true, authenticated: true, ok: true });
 }

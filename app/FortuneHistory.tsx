@@ -7,8 +7,8 @@ import {
   clearRecords,
   formatAt,
   useFortuneHistory,
-  useName,
 } from "./history";
+import { useAuth } from "./auth";
 
 type Props = {
   /** 특정 운세 종류만 보여줄 때 지정. 생략하면 전체 기록을 보여준다. */
@@ -17,8 +17,8 @@ type Props = {
 
 export default function FortuneHistory({ type }: Props) {
   const { records, loaded, sync } = useFortuneHistory(type);
-  const { name } = useName();
-  const who = name.trim();
+  const { email } = useAuth();
+  const who = email ?? "";
 
   return (
     <section className={styles.history}>
@@ -72,9 +72,9 @@ export default function FortuneHistory({ type }: Props) {
 
       <p className={styles.note}>
         {sync === "synced" ? (
-          <>☁️ Supabase에 저장됩니다 · 브라우저를 지워도 남아요 · 최근 50건 보관</>
+          <>☁️ 계정에 저장됩니다 · 다른 기기에서도 이어집니다 · 최근 50건 보관</>
         ) : (
-          <>💾 이 브라우저에만 저장됩니다 · 최근 50건 보관</>
+          <>💾 이 브라우저에만 저장됩니다 · 로그인하면 계정에 남습니다 · 최근 50건 보관</>
         )}
       </p>
     </section>

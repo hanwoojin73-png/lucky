@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
-import NameField from "../NameField";
+import AuthPanel from "../AuthPanel";
 import { addRecord } from "../history";
 import {
   ANIMALS,
@@ -59,7 +59,7 @@ export default function AnimalPage() {
       <h1 className={styles.title}>🐲 띠 운세</h1>
       <p className={styles.subtitle}>태어난 해를 알려주시면 12지신의 기운을 읽어 드립니다</p>
 
-      <NameField />
+      <AuthPanel />
 
       <div className={styles.form}>
         <div className={styles.field}>

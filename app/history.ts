@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { AUTH_EVENT, authHeader, getCurrentEmail } from "./auth";
 
 export type FortuneType =
   | "today"
@@ -16,7 +17,7 @@ export type FortuneRecord = {
   type: FortuneType;
   at: number; // 뽑은 시각 (epoch ms)
   summary: string; // 뽑은 운세
-  name: string; // 뽑은 사람
+  name: string; // 뽑은 사람 (로그인 계정 이메일, 없으면 익명)
 };
 
 export const TYPE_LABELS: Record<FortuneType, string> = {
@@ -38,69 +39,15 @@ const LABEL_TO_TYPE = Object.entries(TYPE_LABELS).reduce<Record<string, FortuneT
   {}
 );
 
-/** 서버 동기화 상태 — 표 아래 안내 문구에 쓴다 */
+/** 기록 저장 위치 — 계정에 저장 중인지, 이 브라우저에만 남는지 */
 export type SyncState = "loading" | "synced" | "local";
 
 const STORAGE_KEY = "cheongi:history:v1";
-const NAME_KEY = "cheongi:name";
 const MAX_RECORDS = 50;
 const CHANGE_EVENT = "cheongi:history-change";
-const NAME_EVENT = "cheongi:name-change";
 const ANONYMOUS = "익명";
 
-// ── 이름 ────────────────────────────────────────────────
-
-export function getName(): string {
-  if (typeof window === "undefined") return "";
-  try {
-    return window.localStorage.getItem(NAME_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-export function setName(name: string) {
-  try {
-    window.localStorage.setItem(NAME_KEY, name);
-  } catch {
-    // 저장 못 해도 이번 세션 동안은 화면 상태로 유지된다
-  }
-  window.dispatchEvent(new Event(NAME_EVENT));
-}
-
-/** 저장에 쓸 이름. 비워 두면 "익명"으로 남긴다. */
-function nameForSave(): string {
-  return getName().trim() || ANONYMOUS;
-}
-
-/** 이름 입력칸이 쓰는 훅 */
-export function useName() {
-  const [name, setNameState] = useState("");
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    const sync = () => {
-      setNameState(getName());
-      setLoaded(true);
-    };
-    sync();
-    window.addEventListener(NAME_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(NAME_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
-
-  const update = useCallback((value: string) => {
-    setNameState(value);
-    setName(value);
-  }, []);
-
-  return { name, setName: update, loaded };
-}
-
-// ── 로컬 저장 (오프라인 폴백 겸 즉시 표시용) ───────────────
+// ── 로컬 저장 (로그아웃 상태 및 즉시 표시용) ───────────────
 
 function read(): FortuneRecord[] {
   if (typeof window === "undefined") return [];
@@ -120,7 +67,6 @@ function read(): FortuneRecord[] {
           typeof (r as FortuneRecord).summary === "string" &&
           (r as FortuneRecord).type in TYPE_LABELS
       )
-      // 이름 기능이 생기기 전에 쌓인 기록은 익명으로 취급한다
       .map((r) => ({ ...r, name: typeof r.name === "string" ? r.name : ANONYMOUS }));
   } catch {
     return [];
@@ -149,23 +95,22 @@ function sortAndTrim(records: FortuneRecord[]): FortuneRecord[] {
 // ── 서버(Supabase) 동기화 ──────────────────────────────────
 
 /**
- * 서버에 기록을 저장한다. 실패해도 로컬 기록은 이미 남아 있으므로 조용히 넘어간다.
+ * 서버에 기록을 저장한다. 로그인 상태가 아니면 서버가 거절하고 로컬 기록만 남는다.
  * 운세 종류는 내용 앞에 "[타로] " 형태로 붙여 3개 컬럼만으로 구분한다.
  */
 async function pushToServer(record: FortuneRecord): Promise<void> {
   try {
     await fetch("/api/fortunes", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(await authHeader()) },
       body: JSON.stringify({
         id: record.id,
-        name: record.name,
         content: `[${TYPE_LABELS[record.type]}] ${record.summary}`,
         at: record.at,
       }),
     });
   } catch {
-    // 오프라인이거나 아직 Supabase 미설정 — 로컬 기록만 남는다
+    // 오프라인이거나 미로그인 — 로컬 기록만 남는다
   }
 }
 
@@ -186,7 +131,7 @@ export function addRecord(type: FortuneType, summary: string) {
     type,
     at: Date.now(),
     summary,
-    name: nameForSave(),
+    name: getCurrentEmail() ?? ANONYMOUS,
   };
 
   // 먼저 로컬에 남겨 즉시 보이게 하고, 서버 저장은 뒤따라간다
@@ -201,9 +146,12 @@ export async function clearRecords(type?: FortuneType) {
   write(type ? read().filter((r) => r.type !== type) : []);
 
   try {
-    const params = new URLSearchParams({ name: nameForSave() });
+    const params = new URLSearchParams();
     if (type) params.set("label", TYPE_LABELS[type]);
-    await fetch(`/api/fortunes?${params}`, { method: "DELETE" });
+    await fetch(`/api/fortunes?${params}`, {
+      method: "DELETE",
+      headers: await authHeader(),
+    });
   } catch {
     // 서버에 못 지워도 로컬에서는 이미 사라진 상태
   }
@@ -222,8 +170,8 @@ export function formatAt(at: number): string {
 
 /**
  * 기록을 읽어오는 훅. type 을 주면 해당 종류만 걸러서 돌려준다.
- * 로컬 기록을 먼저 보여준 뒤, Supabase 가 연결돼 있으면 내 이름으로 저장된
- * 서버 기록과 합친다. 서버 렌더 결과와 맞추기 위해 첫 렌더는 빈 배열로 시작한다.
+ * 로컬 기록을 먼저 보여준 뒤, 로그인 상태라면 계정에 저장된 서버 기록과 합친다.
+ * 서버 렌더 결과와 맞추기 위해 첫 렌더는 빈 배열로 시작한다.
  */
 export function useFortuneHistory(type?: FortuneType) {
   const [records, setRecords] = useState<FortuneRecord[]>([]);
@@ -237,18 +185,18 @@ export function useFortuneHistory(type?: FortuneType) {
     setLoaded(true);
 
     try {
-      const params = new URLSearchParams({ name: nameForSave() });
+      const params = new URLSearchParams();
       if (type) params.set("label", TYPE_LABELS[type]);
-      const res = await fetch(`/api/fortunes?${params}`);
+      const res = await fetch(`/api/fortunes?${params}`, { headers: await authHeader() });
       if (!res.ok) throw new Error("fetch failed");
       const json = await res.json();
 
-      if (!json.configured) {
+      // 미설정이거나 로그인 전이면 로컬 기록만 보여준다
+      if (!json.configured || !json.authenticated) {
         setSync("local");
         return;
       }
 
-      // 서버 기록과 로컬 기록을 id 기준으로 합친다 (아직 못 올린 기록도 보이도록)
       const fromServer: FortuneRecord[] = (
         json.records as { id: string; name: string; content: string; at: number }[]
       ).map((r) => {
@@ -256,6 +204,7 @@ export function useFortuneHistory(type?: FortuneType) {
         return { id: r.id, type: parsedType, summary, at: r.at, name: r.name };
       });
 
+      // 서버 기록과 로컬 기록을 id 기준으로 합친다 (아직 못 올린 기록도 보이도록)
       const merged = new Map<string, FortuneRecord>();
       for (const r of [...fromServer, ...local]) merged.set(r.id, r);
       setRecords(sortAndTrim([...merged.values()]));
@@ -269,12 +218,12 @@ export function useFortuneHistory(type?: FortuneType) {
     void refresh();
     const onChange = () => void refresh();
     window.addEventListener(CHANGE_EVENT, onChange);
-    window.addEventListener(NAME_EVENT, onChange);
+    window.addEventListener(AUTH_EVENT, onChange);
     // 다른 탭에서 뽑은 운세도 반영한다
     window.addEventListener("storage", onChange);
     return () => {
       window.removeEventListener(CHANGE_EVENT, onChange);
-      window.removeEventListener(NAME_EVENT, onChange);
+      window.removeEventListener(AUTH_EVENT, onChange);
       window.removeEventListener("storage", onChange);
     };
   }, [refresh]);

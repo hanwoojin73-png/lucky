@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
+import NameField from "../NameField";
 import { addRecord } from "../history";
 import {
   ANIMALS,
@@ -92,6 +93,8 @@ export default function MatchPage() {
       </Link>
       <h1 className={styles.title}>💞 궁합</h1>
       <p className={styles.subtitle}>두 사람의 생년월일로 인연의 깊이를 헤아려 봅니다</p>
+
+      <NameField />
 
       <div className={styles.form}>
         <div className={styles.field}>

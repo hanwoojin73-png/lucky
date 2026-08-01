@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
+import NameField from "../NameField";
 import { addRecord } from "../history";
 
 type TarotCard = {
@@ -74,6 +75,8 @@ export default function TarotPage() {
           ? "카드를 한 장씩 눌러 과거 · 현재 · 미래를 확인하세요"
           : "마음속으로 질문을 떠올린 뒤, 카드를 뽑아 보세요"}
       </p>
+
+      <NameField />
 
       {picks && (
         <div className={styles.tarotRow}>

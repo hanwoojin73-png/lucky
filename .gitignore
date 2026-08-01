@@ -30,8 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — 실제 키가 든 파일은 절대 커밋하지 않는다
+.env
+.env.local
 .env*
+# 키 없이 형식만 담은 예시 파일은 커밋한다
+!.env.example
 
 # vercel
 .vercel

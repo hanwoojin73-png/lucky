@@ -7,6 +7,7 @@ import {
   clearRecords,
   formatAt,
   useFortuneHistory,
+  useName,
 } from "./history";
 
 type Props = {
@@ -15,16 +16,20 @@ type Props = {
 };
 
 export default function FortuneHistory({ type }: Props) {
-  const { records, loaded } = useFortuneHistory(type);
+  const { records, loaded, sync } = useFortuneHistory(type);
+  const { name } = useName();
+  const who = name.trim();
 
   return (
     <section className={styles.history}>
       <div className={styles.historyHead}>
-        <h2 className={styles.historyTitle}>📖 내 운세 기록</h2>
+        <h2 className={styles.historyTitle}>
+          📖 {who ? `${who} 님의 운세 기록` : "내 운세 기록"}
+        </h2>
         {records.length > 0 && (
           <button
             className={styles.historyClear}
-            onClick={() => clearRecords(type)}
+            onClick={() => void clearRecords(type)}
             type="button"
           >
             기록 지우기
@@ -66,7 +71,11 @@ export default function FortuneHistory({ type }: Props) {
       )}
 
       <p className={styles.note}>
-        기록은 이 브라우저에만 저장되며 최근 50건까지 보관됩니다.
+        {sync === "synced" ? (
+          <>☁️ Supabase에 저장됩니다 · 브라우저를 지워도 남아요 · 최근 50건 보관</>
+        ) : (
+          <>💾 이 브라우저에만 저장됩니다 · 최근 50건 보관</>
+        )}
       </p>
     </section>
   );

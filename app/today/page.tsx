@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
+import NameField from "../NameField";
 import { addRecord } from "../history";
 
 type Fortune = {
@@ -98,6 +99,8 @@ export default function TodayPage() {
       </Link>
       <h1 className={styles.title}>🎴 오늘의 운세</h1>
       <p className={styles.subtitle}>버튼을 눌러 오늘의 운세 카드를 뒤집어 보세요</p>
+
+      <NameField />
 
       <div className={styles.scene}>
         <div className={`${styles.card} ${flipped ? styles.flipped : ""}`}>

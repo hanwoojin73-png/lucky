@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
+import NameField from "../NameField";
 import { addRecord } from "../history";
 
 const BRANCHES = ["자", "축", "인", "묘", "진", "사", "오", "미", "신", "유", "술", "해"];
@@ -149,6 +150,8 @@ export default function ZiweiPage() {
       <p className={styles.subtitle}>
         북두의 별들로 명반(命盤)을 그려 타고난 명을 읽습니다
       </p>
+
+      <NameField />
 
       <div className={styles.form}>
         <div className={styles.field}>

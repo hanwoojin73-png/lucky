@@ -1,6 +1,11 @@
 import Link from "next/link";
 import styles from "./shared.module.css";
 import FortuneHistory from "./FortuneHistory";
+import NameField from "./NameField";
+import { getTodayCount } from "./lib/todayCount";
+
+// 오늘의 집계를 매 요청마다 새로 세운다 (정적 캐시 금지)
+export const dynamic = "force-dynamic";
 
 const METHODS = [
   {
@@ -47,13 +52,33 @@ const METHODS = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const todayCount = await getTodayCount();
+
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>☯ 천기누설 天機漏洩</h1>
       <p className={styles.subtitle}>
         하늘의 비밀을 살짝 엿보는 곳 — 동서양 운명학 총집합
       </p>
+
+      <div className={styles.todayCount}>
+        {todayCount === null ? (
+          <span className={styles.todayCountPending}>
+            🔌 Supabase 연결 후 오늘의 집계가 표시됩니다
+          </span>
+        ) : (
+          <>
+            <span className={styles.todayCountLabel}>오늘 운세를 뽑은 사람</span>
+            <span className={styles.todayCountNumber}>
+              {todayCount.toLocaleString("ko-KR")}
+              <span className={styles.todayCountUnit}>명</span>
+            </span>
+          </>
+        )}
+      </div>
+
+      <NameField />
 
       <div className={styles.grid}>
         {METHODS.map((m) => (

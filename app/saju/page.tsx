@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import styles from "../shared.module.css";
 import FortuneHistory from "../FortuneHistory";
+import NameField from "../NameField";
 import { addRecord } from "../history";
 
 const STEMS = ["갑", "을", "병", "정", "무", "기", "경", "신", "임", "계"];
@@ -168,6 +169,8 @@ export default function SajuPage() {
       <p className={styles.subtitle}>
         태어난 날의 하늘 기운으로 명식을 세워 드립니다
       </p>
+
+      <NameField />
 
       <div className={styles.form}>
         <div className={styles.field}>

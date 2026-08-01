@@ -80,6 +80,9 @@ const FORTUNES: Fortune[] = [
 export default function TodayPage() {
   const [flipped, setFlipped] = useState(false);
   const [fortune, setFortune] = useState<Fortune | null>(null);
+  const [byAi, setByAi] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
 
   const drawFortune = () => {
     if (flipped) {
@@ -88,8 +91,41 @@ export default function TodayPage() {
     }
     const picked = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
     setFortune(picked);
+    setByAi(false);
+    setAiError(null);
     setFlipped(true);
     addRecord("today", `${picked.grade} · 행운의 아이템 ${picked.item}`);
+  };
+
+  /** AI가 새로 지어낸 운세를 받아 카드를 뒤집는다 */
+  const drawAiFortune = async () => {
+    setAiBusy(true);
+    setAiError(null);
+    setFlipped(false); // 카드를 덮었다가 새 운세로 다시 뒤집는다
+
+    try {
+      const res = await fetch("/api/ai-fortune", { method: "POST" });
+      const json = await res.json();
+
+      if (!json.configured) {
+        setAiError("OpenRouter 키가 설정되지 않았습니다 (.env 의 OPENROUTER_API_KEY).");
+        return;
+      }
+      if (!res.ok || !json.fortune) {
+        setAiError(json.error ?? "AI 운세를 받아오지 못했습니다.");
+        return;
+      }
+
+      const picked = json.fortune as Fortune;
+      setFortune(picked);
+      setByAi(true);
+      setFlipped(true);
+      addRecord("today", `✨AI ${picked.grade} · 행운의 아이템 ${picked.item}`);
+    } catch {
+      setAiError("네트워크 오류로 AI 운세를 받지 못했습니다.");
+    } finally {
+      setAiBusy(false);
+    }
   };
 
   return (
@@ -112,6 +148,7 @@ export default function TodayPage() {
           <div className={styles.cardBack}>
             {fortune && (
               <>
+                {byAi && <span className={styles.aiBadge}>✨ AI가 지은 운세</span>}
                 <span className={styles.emoji}>{fortune.emoji}</span>
                 <span className={styles.grade}>{fortune.grade}</span>
                 <p className={styles.message}>{fortune.message}</p>
@@ -125,9 +162,21 @@ export default function TodayPage() {
         </div>
       </div>
 
-      <button className={styles.button} onClick={drawFortune}>
-        {flipped ? "다시 뽑기" : "운세 보기"}
-      </button>
+      <div className={styles.buttonRow}>
+        <button className={styles.button} onClick={drawFortune} disabled={aiBusy}>
+          {flipped ? "다시 뽑기" : "운세 보기"}
+        </button>
+        <button
+          className={styles.aiButton}
+          onClick={() => void drawAiFortune()}
+          disabled={aiBusy}
+          type="button"
+        >
+          {aiBusy ? "AI가 짓는 중…" : "✨ AI 운세 받기"}
+        </button>
+      </div>
+
+      {aiError && <p className={styles.aiError}>{aiError}</p>}
 
       <FortuneHistory type="today" />
     </main>

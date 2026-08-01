@@ -438,6 +438,58 @@
   color: var(--muted);
 }
 
+/* ── AI 운세 ─────────────────────────────────── */
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.aiButton {
+  margin-top: 8px;
+  padding: 14px 32px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #f5f1ff;
+  background: linear-gradient(135deg, #7b4bc4, #4c2a85);
+  border: 1px solid rgba(255, 217, 130, 0.45);
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(123, 75, 196, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aiButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(123, 75, 196, 0.5);
+}
+
+.aiButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.aiBadge {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(107, 63, 160, 0.15);
+  border: 1px solid rgba(107, 63, 160, 0.4);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.aiError {
+  max-width: 460px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #ffd982;
+  text-align: center;
+  word-break: keep-all;
+}
+
 /* ── 로그인 패널 ─────────────────────────────── */
 .authPanel {
   display: flex;
